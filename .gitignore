@@ -1,0 +1,66 @@
+# ─────────────────────────────────────────────────
+# Git ignore for AzureChat microservices project
+# ─────────────────────────────────────────────────
+
+# ── Java / Maven ──────────────────────────────────
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+.mvn/
+mvnw
+mvnw.cmd
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ── Spring Boot ──────────────────────────────────
+HELP.md
+spring-shell.log
+
+# ── Node / React ─────────────────────────────────
+node_modules/
+dist/
+build/
+.npm
+*.tsbuildinfo
+
+# ── Environment & secrets ─────────────────────────
+.env
+.env.local
+.env.production
+*.env
+secrets.yml
+application-local.yml
+
+# ── IDE ───────────────────────────────────────────
+.idea/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Docker ────────────────────────────────────────
+.dockerignore
+
+# ── Helm ──────────────────────────────────────────
+charts/
+helm/*/charts/
+helm/*/*.lock
+
+# ── Azure ──────────────────────────────────────────
+.azure/
+azureauth.json
+
+# ── Coverage ──────────────────────────────────────
+coverage/
+*.lcov
+jacoco.exec
