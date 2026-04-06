@@ -1,0 +1,96 @@
+/* System notification (JOIN / LEAVE) */
+.bubble-system {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 16px;
+  margin: 6px 0;
+  animation: fadeIn var(--t-base) var(--ease) both;
+}
+.bubble-system__icon { font-size: 16px; }
+.bubble-system__text {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.bubble-system__time {
+  font-size: 10px;
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+/* Message row */
+.bubble-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  animation: fadeInUp var(--t-base) var(--ease) both;
+  max-width: 75%;
+}
+.bubble-row--own {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+/* Avatar */
+.bubble-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--azure-blue), var(--accent-purple));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+/* Bubble */
+.bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bubble--other {
+  background: var(--bg-glass-hover);
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px var(--r-lg) var(--r-lg) var(--r-lg);
+  padding: 10px 14px;
+  max-width: 100%;
+}
+
+.bubble--own {
+  background: linear-gradient(135deg, rgba(0, 120, 212, 0.35), rgba(59, 130, 246, 0.25));
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: var(--r-lg) 2px var(--r-lg) var(--r-lg);
+  padding: 10px 14px;
+  max-width: 100%;
+}
+
+.bubble__sender {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--azure-blue-light);
+  letter-spacing: 0.2px;
+  margin-bottom: 2px;
+}
+
+.bubble__content {
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.5;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.bubble__time {
+  font-size: 10px;
+  color: var(--text-muted);
+  align-self: flex-end;
+  margin-top: 2px;
+}

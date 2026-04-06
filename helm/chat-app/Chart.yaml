@@ -1,0 +1,24 @@
+apiVersion: v2
+name: chat-app
+description: |
+  Helm chart for the AzureChat microservices demo.
+  Deploys: chat-frontend (React/Nginx) + chat-service (Spring Boot)
+  Includes: HPA, Ingress, Key Vault CSI, Prometheus ServiceMonitor, Workload Identity.
+
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+
+keywords:
+  - azure
+  - aks
+  - microservices
+  - chat
+  - spring-boot
+  - react
+
+maintainers:
+  - name: Platform Team
+    email: platform@yourorg.com
+
+dependencies: []

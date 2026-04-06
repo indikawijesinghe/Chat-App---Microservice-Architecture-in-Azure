@@ -1,0 +1,42 @@
+# ── Azure profile (activated via SPRING_PROFILES_ACTIVE=azure) ───────────────
+# Secrets injected automatically from Key Vault by spring-cloud-azure-starter-keyvault-secrets
+
+spring:
+  cloud:
+    azure:
+      keyvault:
+        secret:
+          property-sources:
+            - name: chat-keyvault
+              endpoint: ${AZURE_KEYVAULT_URI}   # set in pod env via Kubernetes secret/configmap
+
+  # Key Vault secret names map 1-to-1 to property names (dashes → dots)
+  # Key Vault secret "chat-db-url"      → ${chat-db-url}
+  # Key Vault secret "chat-db-username" → ${chat-db-username}
+  # Key Vault secret "chat-db-password" → ${chat-db-password}
+  datasource:
+    url: ${chat-db-url}
+    username: ${chat-db-username}
+    password: ${chat-db-password}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    hikari:
+      connection-timeout: 30000
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+  jpa:
+    database-platform: org.hibernate.dialect.SQLServerDialect
+    hibernate:
+      ddl-auto: update          # use Flyway in production instead
+    show-sql: false
+
+management:
+  metrics:
+    tags:
+      application: ${spring.application.name}
+      environment: azure
+
+logging:
+  level:
+    com.microservice.chat: INFO
+    com.azure: WARN

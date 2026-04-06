@@ -1,0 +1,149 @@
+# ─────────────────────────────────────────────────────────────────
+# Default values for chat-app Helm chart.
+# Override with: helm upgrade --install chat-app ./helm/chat-app \
+#   --namespace chat-app \
+#   --set global.acrName=myacr \
+#   --set global.imageTag=1.0.0 \
+#   -f values-prod.yaml
+# ─────────────────────────────────────────────────────────────────
+
+global:
+  # Azure Container Registry name (without .azurecr.io suffix)
+  acrName: "YOUR_ACR_NAME"
+  imageTag: "1.0.0"
+  namespace: "chat-app"
+
+# ── Frontend ──────────────────────────────────────────────────────
+frontend:
+  enabled: true
+  replicaCount: 2
+
+  image:
+    repository: "{{ .Values.global.acrName }}.azurecr.io/chat-frontend"
+    tag: "{{ .Values.global.imageTag }}"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 80
+
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "250m"
+      memory: "256Mi"
+
+  podAnnotations:
+    prometheus.io/scrape: "false"
+
+# ── Backend ───────────────────────────────────────────────────────
+backend:
+  enabled: true
+  replicaCount: 2
+
+  image:
+    repository: "{{ .Values.global.acrName }}.azurecr.io/chat-service"
+    tag: "{{ .Values.global.imageTag }}"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+
+  env:
+    SPRING_PROFILES_ACTIVE: "azure"
+    # AZURE_KEYVAULT_URI is injected via configmap (see templates/configmap.yaml)
+
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
+    limits:
+      cpu: "500m"
+      memory: "1Gi"
+
+  readinessProbe:
+    httpGet:
+      path: /actuator/health/readiness
+      port: 8080
+    initialDelaySeconds: 40
+    periodSeconds: 15
+    failureThreshold: 3
+
+  livenessProbe:
+    httpGet:
+      path: /actuator/health/liveness
+      port: 8080
+    initialDelaySeconds: 60
+    periodSeconds: 20
+    failureThreshold: 3
+
+  podAnnotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8080"
+    prometheus.io/path: "/actuator/prometheus"
+
+# ── Horizontal Pod Autoscaler ─────────────────────────────────────
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+  targetCPUUtilizationPercentage: 65
+  targetMemoryUtilizationPercentage: 75
+
+# ── Ingress ───────────────────────────────────────────────────────
+ingress:
+  enabled: true
+  className: "nginx"
+  # Replace with your actual domain
+  host: "chat.yourdomain.com"
+  tls:
+    enabled: true
+    # If using cert-manager: annotate with cert-manager.io/cluster-issuer
+    secretName: "chat-tls"
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "Upgrade";
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+
+# ── Azure Key Vault CSI ───────────────────────────────────────────
+keyVault:
+  enabled: true
+  vaultName: "YOUR_KEYVAULT_NAME"
+  tenantId: "YOUR_TENANT_ID"
+  # Workload Identity client ID for the service account
+  clientId: "YOUR_MANAGED_IDENTITY_CLIENT_ID"
+  secrets:
+    - name: chat-db-url
+      key: chat-db-url
+    - name: chat-db-username
+      key: chat-db-username
+    - name: chat-db-password
+      key: chat-db-password
+
+# ── Service Account (Workload Identity) ───────────────────────────
+serviceAccount:
+  create: true
+  name: "chat-service-sa"
+  annotations: {}
+    # azure.workload.identity/client-id: will be set from keyVault.clientId
+
+# ── ConfigMap ─────────────────────────────────────────────────────
+config:
+  azureKeyVaultUri: "https://YOUR_KEYVAULT_NAME.vault.azure.net/"
+
+# ── Prometheus ServiceMonitor ─────────────────────────────────────
+serviceMonitor:
+  enabled: true
+  interval: "30s"
+  scrapeTimeout: "10s"
+  prometheusSelector:
+    release: prometheus   # matches your Prometheus Operator install label
